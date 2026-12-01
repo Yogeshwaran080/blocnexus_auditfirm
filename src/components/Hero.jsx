@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Zap } from "lucide-react";
@@ -35,138 +35,121 @@ function VerticalTextScroll({
   );
 }
 
-// Animated Crisp Slim Dark Black Lines along Grid Lines (Starts 70% from Left)
-function GridGlowingLinesAnimation() {
-  const canvasRef = React.useRef(null);
+/*
+  GridTracePulse — Pure CSS/SVG, zero JS frame cost.
+  5 clean short paths along exact 45px grid lines.
+  Each path ends with a sharp arrowhead marker (not a dot).
+*/
+function GridTracePulse() {
+  const CELL = 45;
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    let animationFrameId;
+  // 5 short, clean paths — each only 1-2 turns, professional spacing
+  const paths = [
+    { points: [[16,2],[21,2],[21,5]],         delay: 0,   dur: 3.4 },
+    { points: [[19,5],[25,5],[25,8]],         delay: 1.2, dur: 3.8 },
+    { points: [[22,1],[22,4],[27,4]],         delay: 2.5, dur: 3.2 },
+    { points: [[17,8],[22,8],[22,5],[27,5]],  delay: 0.6, dur: 4.0 },
+    { points: [[24,3],[24,7],[29,7]],         delay: 3.1, dur: 3.6 },
+  ];
 
-    const CELL_SIZE = 45; // Matches background grid 45px 45px
-
-    const handleResize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    const numCols = Math.ceil(canvas.width / CELL_SIZE);
-    const numRows = Math.ceil(canvas.height / CELL_SIZE);
-
-    // Create pulses traveling strictly along right-side grid lines
-    const numPulses = 8;
-    const pulses = Array.from({ length: numPulses }, () => {
-      const isHorizontal = Math.random() > 0.5;
-      const col = Math.floor(Math.random() * (numCols + 1));
-      const row = Math.floor(Math.random() * (numRows + 1));
-      return {
-        col,
-        row,
-        dir: isHorizontal ? "H" : "V",
-        step: Math.random() > 0.5 ? 1 : -1,
-        progress: Math.random(),
-        speed: 0.01 + Math.random() * 0.015,
-        length: 1.5 + Math.random() * 1.5, // length in grid units
-      };
-    });
-
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const maxCols = Math.ceil(canvas.width / CELL_SIZE);
-      const maxRows = Math.ceil(canvas.height / CELL_SIZE);
-
-      ctx.save();
-      ctx.lineCap = "square";
-
-      pulses.forEach((p) => {
-        p.progress += p.speed;
-
-        // Step to next grid cell when progress reaches 1
-        if (p.progress >= 1) {
-          p.progress = 0;
-          if (p.dir === "H") {
-            p.col += p.step;
-          } else {
-            p.row += p.step;
-          }
-
-          // Keep strictly inside bounds
-          if (p.col < 0 || p.col > maxCols || p.row < 0 || p.row > maxRows) {
-            p.col = Math.floor(Math.random() * (maxCols + 1));
-            p.row = Math.floor(Math.random() * (maxRows + 1));
-          }
-
-          // 50% chance to turn 90 degrees at grid intersection
-          if (Math.random() > 0.5) {
-            p.dir = p.dir === "H" ? "V" : "H";
-            p.step = Math.random() > 0.5 ? 1 : -1;
-          }
-        }
-
-        // Compute head & tail positions strictly on grid lines
-        let headX, headY, tailX, tailY;
-        const offset = p.progress * CELL_SIZE;
-
-        if (p.dir === "H") {
-          headY = p.row * CELL_SIZE;
-          tailY = headY;
-          headX = p.col * CELL_SIZE + p.step * offset;
-          tailX = headX - p.step * (p.length * CELL_SIZE);
-        } else {
-          headX = p.col * CELL_SIZE;
-          tailX = headX;
-          headY = p.row * CELL_SIZE + p.step * offset;
-          tailY = headY - p.step * (p.length * CELL_SIZE);
-        }
-
-        // Draw sharp, slim dark black line segment (no blur)
-        const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
-        grad.addColorStop(0, "rgba(0, 0, 0, 0)");
-        grad.addColorStop(0.4, "rgba(0, 0, 0, 0.45)");
-        grad.addColorStop(1, "rgba(0, 0, 0, 0.95)");
-
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.0; // Crisp slim line
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(headX, headY);
-        ctx.stroke();
-
-        // Draw sharp node point at head
-        ctx.fillStyle = "#000000";
-        ctx.beginPath();
-        ctx.arc(headX, headY, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.restore();
-
-      animationFrameId = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
+  const VW = 31 * CELL;
+  const VH = 12 * CELL;
+  const ARROW_ID = "gridarrow";
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="hidden md:block absolute left-[70%] right-0 top-0 bottom-0 h-full pointer-events-none z-5 opacity-90"
-    />
+    <div
+      aria-hidden="true"
+      className="hidden md:block absolute left-[60%] right-0 top-0 bottom-0 h-full pointer-events-none z-5 overflow-hidden"
+    >
+      <style>{`
+        @keyframes gridPulse {
+          0%   { stroke-dashoffset: var(--len); opacity: 0; }
+          10%  { opacity: 0.9; }
+          62%  { stroke-dashoffset: 0; opacity: 0.9; }
+          80%  { stroke-dashoffset: 0; opacity: 0; }
+          100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+      `}</style>
+      <svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${VW} ${VH}`}
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+        overflow="visible"
+      >
+        <defs>
+          {/* Sharp arrowhead marker — points in direction of stroke */}
+          <marker
+            id={ARROW_ID}
+            markerWidth="7"
+            markerHeight="7"
+            refX="6"
+            refY="3.5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path d="M0,0.5 L0,6.5 L7,3.5 Z" fill="rgba(0,0,0,0.88)" />
+          </marker>
+        </defs>
+
+        {paths.map((path, i) => {
+          const pts = path.points.map(([cx, cy]) => `${cx * CELL},${cy * CELL}`).join(" ");
+
+          // Compute path length
+          let len = 0;
+          for (let s = 0; s < path.points.length - 1; s++) {
+            const [ax, ay] = path.points[s];
+            const [bx, by] = path.points[s + 1];
+            len += Math.hypot((bx - ax) * CELL, (by - ay) * CELL);
+          }
+          const lenStr = len.toFixed(1);
+
+          return (
+            <polyline
+              key={i}
+              points={pts}
+              fill="none"
+              stroke="rgba(0,0,0,0.82)"
+              strokeWidth="1"
+              strokeLinecap="butt"
+              strokeLinejoin="miter"
+              strokeDasharray={lenStr}
+              strokeDashoffset={lenStr}
+              markerEnd={`url(#${ARROW_ID})`}
+              style={{
+                "--len": lenStr,
+                animation: `gridPulse ${path.dur}s ease-in-out ${path.delay}s infinite`,
+                willChange: "stroke-dashoffset, opacity",
+              }}
+            />
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
 export default function Hero() {
   const navigate = useNavigate();
+  const videoRef = useRef(null);
+
+  // Lazy-load the video only after the page is interactive — never blocks LCP
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const load = () => {
+      if (el.dataset.src) {
+        el.src = el.dataset.src;
+        el.load();
+      }
+    };
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(load, { timeout: 2000 });
+    } else {
+      setTimeout(load, 1500);
+    }
+  }, []);
 
   return (
     <section
@@ -186,8 +169,8 @@ export default function Hero() {
         }}
       />
 
-      {/* ── ANIMATED DARK BLACK GLOWING LINES ALONG GRID LINES ── */}
-      <GridGlowingLinesAnimation />
+      {/* ── PURE CSS SVG GRID TRACE PULSES (zero JS frame cost) ── */}
+      <GridTracePulse />
 
       <div className="relative z-10 lg:-mt-3 max-w-7xl mx-auto px-5 sm:px-6 md:px-12 flex items-center min-h-[75vh]">
         <div className="w-full max-w-full md:max-w-4xl">
@@ -204,7 +187,7 @@ export default function Hero() {
               ]}
             />
             <div className="w-full mt-2 text-black font-light">
-              Auditing & Consultation.
+              Auditing &amp; Consultation.
             </div>
           </h1>
 
