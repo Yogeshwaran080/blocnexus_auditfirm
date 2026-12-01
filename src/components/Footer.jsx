@@ -110,7 +110,7 @@ export default function Footer() {
         {Object.entries(FOOTER_LINKS).map(([section, links]) => (
           <div key={section}>
             {/* FIRST LETTER UPPERCASE, REST LOWERCASE, BLACK COLOR */}
-            <h3 className="text-base font-semibold text-black tracking-tight mb-5">
+            <h3 className="text-base font-light text-black tracking-tight mb-5">
               {section}
             </h3>
 
@@ -121,7 +121,7 @@ export default function Footer() {
                     onClick={() => handleLinkClick(link.path)}
                     className="text-left group w-full cursor-pointer"
                   >
-                    <h4 className="text-xs font-medium text-zinc-900 group-hover:text-blue-600 transition-colors">
+                    <h4 className="text-xs font-light tracking-tight text-zinc-900 group-hover:text-blue-600 transition-colors">
                       {link.title}
                     </h4>
                     <p className="text-[11px] font-light text-zinc-500 mt-0.5 leading-snug line-clamp-1">
