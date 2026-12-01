@@ -258,7 +258,7 @@ export default function Navbar() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-center justify-between gap-1">
-                                        <div className="text-[14px] font-medium text-zinc-900 group-hover:text-blue-600 transition-colors truncate">
+                                        <div className="text-[14px] font-light tracking-tight text-zinc-900 group-hover:text-blue-600 transition-colors truncate">
                                           {prod.title}
                                         </div>
                                       </div>
@@ -314,7 +314,7 @@ export default function Navbar() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-center justify-between gap-1">
-                                        <div className="text-[14px] font-medium text-zinc-900 group-hover:text-blue-600 transition-colors truncate">
+                                        <div className="text-[14px] font-light tracking-tight text-zinc-900 group-hover:text-blue-600 transition-colors truncate">
                                           {serv.title}
                                         </div>
                                       </div>
@@ -369,7 +369,7 @@ export default function Navbar() {
                                       <IconComponent className="w-4 h-4 text-zinc-700 group-hover:text-blue-600 transition-colors" strokeWidth={1.5} />
                                     </div>
                                     <div>
-                                      <div className="text-[14px] font-medium text-zinc-900 group-hover:text-blue-600 transition-colors">
+                                      <div className="text-[14px] font-light tracking-tight text-zinc-900 group-hover:text-blue-600 transition-colors">
                                         {c.name}
                                       </div>
                                       <div className="text-[11px] font-light text-zinc-500 line-clamp-1">

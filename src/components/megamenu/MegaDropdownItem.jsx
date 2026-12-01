@@ -43,12 +43,12 @@ export default function MegaDropdownItem({ item, onClick }) {
       {/* Label */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-medium text-zinc-900 group-hover:text-blue-600 transition-colors leading-tight tracking-tight">
+          <span className="text-[13px] font-light text-zinc-900 group-hover:text-blue-600 transition-colors leading-tight tracking-tight">
             {item.title}
           </span>
 
           {item.badge && (
-            <span className="shrink-0 text-[9px] font-mono font-medium tracking-wider uppercase px-1.5 py-0.5 rounded border border-blue-200 bg-blue-50 text-blue-700 leading-none">
+            <span className="shrink-0 text-[9px] font-mono font-light tracking-wider uppercase px-1.5 py-0.5 rounded border border-blue-200 bg-blue-50 text-blue-700 leading-none">
               {item.badge}
             </span>
           )}
